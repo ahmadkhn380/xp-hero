@@ -1,0 +1,107 @@
+{% layout 'xp' %}
+{%- comment -%} XP easy shop homepage, 22-12-2026. The hero scene plays from the xp-hero-*.webp sheets in assets. {%- endcomment -%}
+<a class="skip" href="#main">Skip to products</a>
+<header class="top" id="top">
+  <a class="logo" href="/" aria-label="XP Computers &amp; Laptops home"><span class="xpl" aria-hidden="true"></span><b>XP Computers<small>&amp; Laptops</small></b></a>
+  <form class="find" id="find" action="/search" method="get" role="search">
+    <input type="hidden" name="type" value="product">
+    <input type="search" name="q" id="q" placeholder="Search {{ collections.all.products_count }} products" aria-label="Search products" autocomplete="off" enterkeyhint="search" aria-controls="sug" aria-expanded="false">
+    <button type="submit" aria-label="Search"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
+    <div class="sug" id="sug" hidden></div>
+  </form>
+  <button class="bag" type="button" data-cart><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 4h3l2.5 11h11L21 7H6"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="16.5" cy="19.5" r="1.4"/></svg><span class="bt">Cart</span> <span id="cartN">{{ cart.item_count }}</span></button>
+  <nav class="cats" aria-label="Categories"><a href="#deals" class="hot">Deals</a><a href="/collections/mouse">Mice</a><a href="/collections/keyboard">Keyboards</a><a href="/collections/headphones-headsets">Headsets</a><a href="/collections/networking">Wi-Fi &amp; network</a><a href="/collections/storage">Storage</a><a href="/collections/chargers-power-adapters">Chargers</a><a href="/collections/cable">Cables</a><a href="/collections/speakers-soundbars">Speakers</a><a href="/collections/controllers-gamepads">Controllers</a><a href="/collections/all">All products</a></nav>
+</header>
+
+<div class="run" id="run"><section class="hero" id="hero" aria-label="XP Computers and Laptops" data-frames="{{ 'xp-hero-d00.webp' | asset_url }}">
+  <div id="stage"><canvas id="cv" role="img" aria-label="A metal laptop with the XP logo beside a headset and a mouse"></canvas>
+  <div id="scr" aria-hidden="true">
+    <div class="sl lg"><div><span class="xpl"></span><b>XP Computers &amp; Laptops</b></div></div>
+    {%- assign hs = 'steelseries-arctis-nova-3-rgb-lightweight-gaming-headset,logitech-g502-lightspeed-wireless-gaming-mouse,apex-pro-mini-gen-3-gaming-keyboard,tp-link-router-gxe90' | split: ',' -%}
+    {%- assign hb = 'SteelSeries,Logitech,SteelSeries,TP-Link' | split: ',' -%}
+    {%- assign hn = 'Arctis Nova 3 RGB headset,G502 Lightspeed wireless mouse,Apex Pro Mini Gen 3 keyboard,GXE90 gaming router' | split: ',' -%}
+    {%- assign hk = 'Headset,Mouse,Keyboard,Router' | split: ',' -%}
+    {%- assign hc = '#6fe6ef,#b9abff,#ffc65c,#ffb0cf' | split: ',' -%}
+    {%- assign hg = '#e3f7f8,#ebe7ff,#fff1d6,#ffe6f0' | split: ',' -%}
+    {%- for h in hs -%}{%- assign i = forloop.index0 -%}{%- assign p = all_products[h] -%}{%- assign v = p.selected_or_first_available_variant -%}
+    {%- if p.available and p.featured_image -%}
+    <div class="sl" style="background:{{ hc[i] }}" data-k="{{ hk[i] }}" data-g="{{ hg[i] }}" data-u="{{ p.url }}" data-n="{{ hb[i] }} {{ hn[i] }}" data-pr="{{ v.price | money_without_trailing_zeros }}"><div><b>{{ hb[i] }}</b><span>{{ hn[i] }}</span><strong>{{ v.price | money_without_trailing_zeros }}</strong>{% if v.compare_at_price > v.price %}<s>{{ v.compare_at_price | money_without_trailing_zeros }}</s>{% endif %}</div><img alt="" data-cut="{{ p.featured_image | image_url: width: 700 }}"></div>
+    {%- endif -%}
+    {%- endfor -%}
+  </div></div>
+  <div class="ui" id="ui">
+    <div class="say"><h1>XP Computers &amp;&nbsp;Laptops</h1><p>Gaming gear, peripherals and networking from the official store in Pakistan.</p>
+    <div class="go"><a href="/collections/all">Shop all products</a><a href="#deals">See deals</a></div></div>
+    <div class="ft"><div class="pick" id="pick" role="group" aria-label="Choose what the screen shows"></div><div class="now" id="now"></div></div>
+  </div>
+  <div id="bar"></div>
+</section></div>
+
+<main id="main">
+<section class="w tiles" aria-labelledby="cH">
+  <div class="hd"><h2 id="cH">Shop by category</h2><a class="see" href="/collections/all">See all products</a></div>
+  <ul>
+  {%- assign th = 'mouse,keyboard,headphones-headsets,networking,storage,adapters-connectivity,chargers-power-adapters,cable,speakers-soundbars,microphones,controllers-gamepads,printers-scanners-toners' | split: ',' -%}
+  {%- assign tn = 'Mice,Keyboards,Headsets,Wi-Fi & network,Storage,Adapters & hubs,Chargers,Cables,Speakers,Microphones,Controllers,Printers & toner' | split: ',' -%}
+  {%- for h in th -%}{%- assign c = collections[h] -%}{%- if c.products_count > 0 -%}
+    {%- assign im = nil -%}{%- for p in c.products limit: 12 -%}{%- if p.available and p.featured_image and im == nil -%}{%- assign im = p.featured_image -%}{%- endif -%}{%- endfor -%}
+    <li><a href="{{ c.url }}"><span class="ti">{% if im %}<img src="{{ im | image_url: width: 260 }}" width="260" height="260" loading="lazy" alt="">{% endif %}</span><b>{{ tn[forloop.index0] | escape }}</b><small>{{ c.products_count }} products</small></a></li>
+  {%- endif -%}{%- endfor -%}
+  </ul>
+</section>
+
+{%- assign good = 'logitech,hyperx,hyper x,redragon,razer,steelseries,tp-link,bloody,a4tech,jbl,samsung,attack shark,aula,microsoft,hp ' | split: ',' -%}
+{%- assign src = 'gaming-mouses,gaming-keyboards,headphones-headsets,networking,controllers-gamepads,mouse,keyboard' | split: ',' -%}
+{%- assign list = '' -%}
+{%- for h in src -%}{%- for p in collections[h].products limit: 50 -%}
+  {%- assign v = p.selected_or_first_available_variant -%}
+  {%- if p.available and p.featured_image and v.price >= 150000 and v.price <= 2000000 and v.compare_at_price > v.price -%}
+    {%- assign o = v.compare_at_price | minus: v.price | times: 1000 | divided_by: v.compare_at_price -%}
+    {%- assign tl = p.title | downcase -%}{%- assign ok = false -%}{%- for g in good -%}{%- if tl contains g -%}{%- assign ok = true -%}{%- endif -%}{%- endfor -%}
+    {%- if ok and o >= 150 and o <= 500 -%}{%- assign list = list | append: o | append: '|' | append: p.handle | append: ',' -%}{%- endif -%}
+  {%- endif -%}
+{%- endfor -%}{%- endfor -%}
+{%- assign list = list | split: ',' | uniq | sort | reverse -%}
+{%- if list.size > 3 -%}
+<section class="shelf w" id="deals" aria-labelledby="dH">
+  <div class="hd"><h2 id="dH">Best deals right now</h2><a class="see" href="/collections/all?sort_by=price-ascending">Lowest prices first</a></div>
+  <ul class="grid">
+  {%- for d in list limit: 8 -%}{%- assign h = d | split: '|' | last -%}{%- assign p = all_products[h] -%}
+    {%- assign tl = p.title | downcase -%}{%- assign cat = 'gear' -%}
+    {%- if tl contains 'mouse' -%}{%- assign cat = 'mice' -%}{%- elsif tl contains 'keyboard' -%}{%- assign cat = 'keys' -%}{%- elsif tl contains 'head' -%}{%- assign cat = 'audio' -%}{%- elsif tl contains 'router' -%}{%- assign cat = 'net' -%}{%- endif -%}
+    {%- render 'xp-card', p: p, cat: cat -%}
+  {%- endfor -%}
+  </ul>
+</section>
+{%- endif -%}
+
+{%- render 'xp-shelf', from: 'best-seller-game-control-copy', full: 'mouse', title: 'Popular mice', anchor: 'mice', cat: 'mice', lo: '3000', lot: '3,000', hi: '8000', hit: '8,000' -%}
+{%- render 'xp-shelf', from: 'best-seller-mouse-copy', full: 'keyboard', title: 'Popular keyboards', anchor: 'keyboards', cat: 'keys', lo: '5000', lot: '5,000', hi: '12000', hit: '12,000' -%}
+{%- render 'xp-shelf', from: 'best-seller-featured-copy', full: 'headphones-headsets', title: 'Popular headsets', anchor: 'headsets', cat: 'audio', lo: '5000', lot: '5,000', hi: '12000', hit: '12,000' -%}
+{%- render 'xp-shelf', from: 'routers-mesh-wifi', full: 'networking', title: 'Wi-Fi and routers', anchor: 'network', cat: 'net', lo: '5000', lot: '5,000', hi: '15000', hit: '15,000' -%}
+
+<section class="w brands" aria-labelledby="bH"><h2 id="bH">Shop by brand</h2><ul>
+{%- assign br = 'Logitech,HyperX,Razer,Redragon,SteelSeries,Bloody,A4tech,Attack Shark,AULA,TP-Link,Tenda,HP,JBL,UGREEN,Baseus,Onten' | split: ',' -%}
+{%- for b in br -%}<li><a href="/search?type=product&amp;q={{ b | url_encode }}">{{ b }}</a></li>{%- endfor -%}
+</ul></section>
+
+<section class="w how" id="how" aria-labelledby="hH"><h2 id="hH">How ordering works</h2>
+<ol><li><b>Place your order</b><span>Add products to the cart and check out.</span></li><li><b>Pay 10%</b><span>A 10% advance confirms the order and reserves your stock.</span></li><li><b>We dispatch</b><span>The team confirms on WhatsApp and ships. The rest is settled as agreed.</span></li></ol></section>
+</main>
+
+<div class="mc" id="mc" data-css="{{ 'xp-mc.css' | asset_url }}" data-lite="{{ 'xp-lite.css' | asset_url }}" data-logo="{{ 'xp-logo.js' | asset_url }}" data-js="{{ 'xp-mc2.js' | asset_url }}" data-mouse="{{ collections['mouse'].products_count }}" data-keys="{{ collections['keyboard'].products_count }}" data-audio="{{ collections['headphones-headsets'].products_count }}" data-net="{{ collections['networking'].products_count }}">
+<section class="mc-spot w" id="mcSpot" aria-labelledby="mcH" hidden>
+<div class="mc-hd"><h2 class="mc-h" id="mcH">Price cuts</h2><button class="mc-btn" id="mcPause" type="button" aria-pressed="false">Pause</button></div>
+<div class="mc-stage"><div class="mc-swy"><div class="mc-tilt"><div class="mc-screen" id="mcDeals"></div></div></div></div>
+<div class="mc-cnt" id="mcCnt" aria-hidden="true"></div>
+</section>
+<div class="mc-sc" id="mcSc" hidden><div class="mc-pin" id="mcPin"><div class="mc-rail" id="mcRail" aria-hidden="true"></div></div></div>
+</div>
+
+<footer class="end"><div class="w">
+  <div><a class="logo" href="#top"><span class="xpl" aria-hidden="true"></span><b>XP Computers<small>&amp; Laptops</small></b></a><p>The official XP Computers store in Pakistan.<br><a href="mailto:{{ shop.email }}">{{ shop.email }}</a></p></div>
+  <nav aria-label="Shop"><b>Shop</b><a href="/collections/mouse">Mice</a><a href="/collections/keyboard">Keyboards</a><a href="/collections/headphones-headsets">Headsets</a><a href="/collections/networking">Wi-Fi &amp; network</a><a href="/collections/all">All products</a></nav>
+  <nav aria-label="Help"><b>Help</b><a href="#how">How ordering works</a><a href="/pages/about-us">About us</a><a href="/policies/refund-policy">Refund policy</a><a href="/policies/privacy-policy">Privacy policy</a><a href="/policies/terms-of-service">Terms of service</a></nav>
+  <div><b>Deal alerts</b><p>Get price cuts by email.</p>{% form 'customer', class: 'nf' %}<input type="hidden" name="contact[tags]" value="newsletter"><input type="email" name="contact[email]" required placeholder="you@email.com" aria-label="Email for deal alerts" autocomplete="email"><button type="submit">Sign up</button>{% if form.posted_successfully? %}<p>You are on the list.</p>{% endif %}{% endform %}</div>
+  <small class="cr">&copy; {{ 'now' | date: '%Y' }} {{ shop.name }}</small>
+</div></footer>
